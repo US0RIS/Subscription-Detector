@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SubTrackerPRO</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Inter font (no more TNR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #060815;
+      --glass: rgba(15,23,42,0.96);
+      --glass-soft: rgba(15,23,42,0.88);
+      --border: rgba(148,163,184,0.24);
+      --accent: #8919fa;
+      --accent2: #b86bff;
+      --glow: 0 0 18px #8919fa66;
+      --text: #e5e7eb;
+      --text2: #9ca3af;
+      --danger: #fb7185;
+      --warning: #facc15;
+      --success: #22c55e;
+      --radius: 16px;
+      --shadow: 0 18px 42px rgba(0,0,0,0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      background: radial-gradient(circle at top, #111827 0, #020617 55%, #000 100%);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(15,23,42,0.98));
+      border-right: 1px solid rgba(15,23,42,1);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: var(--glow);
+      margin-bottom: 6px;
+    }
+
+    .nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .nav-item {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.16s;
+      white-space: nowrap;
+    }
+
+    .nav-item span.icon {
+      width: 18px;
+      text-align: center;
+    }
+
+    .nav-item:hover {
+      background: rgba(31,41,55,0.9);
+    }
+
+    .nav-item.active {
+      background: radial-gradient(circle at top left, var(--accent2), var(--accent));
+      color: #f9fafb;
+      border-color: transparent;
+      box-shadow: var(--glow);
+    }
+
+    .sidebar-footer {
+      margin-top: 6px;
+    }
+
+    .danger-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--danger);
+      background: transparent;
+      color: var(--danger);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .danger-btn:hover {
+      background: rgba(239,68,68,0.12);
+    }
+
+    /* MAIN AREA */
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      padding: 10px 20px;
+      background: rgba(15,23,42,0.9);
+      border-bottom: 1px solid rgba(15,23,42,1);
+      backdrop-filter: blur(22px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-bar .left {
+      flex: 1;
+    }
+
+    .top-bar input {
+      width: 100%;
+      max-width: 420px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(51,65,85,0.9);
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .file-upload {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: radial-gradient(circle at top left, var(--accent2), var(--accent));
+      color: #f9fafb;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: var(--glow);
+    }
+
+    .file-upload input {
+      display: none;
+    }
+
+    /* VIEWS */
+
+    .view {
+      display: none;
+      padding: 24px;
+      height: calc(100vh - 62px);
+      overflow-y: auto;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0 0 20px;
+    }
+
+    /* STATS GRID */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      padding: 18px 18px 16px;
+      border-radius: var(--radius);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text2);
+    }
+
+    .stat-value {
+      margin-top: 6px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: var(--glow);
+    }
+
+    .stat-sub {
+      margin-top: 3px;
+      font-size: 0.8rem;
+      color: var(--text2);
+    }
+
+    /* LIST AREAS */
+
+    .list-area {
+      background: var(--glass-soft);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 14px 0;
+      min-height: 160px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+    }
+
+    .list-area.empty {
+      padding: 40px;
+      text-align: center;
+      color: var(--text2);
+    }
+
+    .entry {
+      padding: 10px 18px;
+      border-bottom: 1px solid rgba(30,41,59,0.95);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .entry:last-child {
+      border-bottom: none;
+    }
+
+    .entry:hover {
+      background: rgba(15,23,42,0.8);
+    }
+
+    .entry-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .entry-sub {
+      font-size: 0.8rem;
+      color: var(--text2);
+    }
+
+    /* SETTINGS */
+
+    .settings-card {
+      padding: 18px 20px;
+      background: var(--glass-soft);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .primary-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: radial-gradient(circle at top left, var(--accent2), var(--accent));
+      color: #f9fafb;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: var(--glow);
+      margin-right: 8px;
+    }
+
+    /* DRAWER */
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 420px;
+      height: 100%;
+      transition: 0.3s ease;
+      z-index: 30;
+    }
+
+    .drawer.open {
+      right: 0;
+    }
+
+    .drawer-inner {
+      height: 100%;
+      background: var(--glass);
+      border-left: 1px solid rgba(30,41,59,1);
+      box-shadow: -18px 0 45px rgba(0,0,0,0.8);
+      padding: 18px 20px;
+      backdrop-filter: blur(26px);
+    }
+
+    #drawerClose {
+      float: right;
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .drawer-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 8px 0 4px;
+    }
+
+    .drawer-line {
+      margin: 10px 0 12px;
+      border-bottom: 1px solid rgba(30,41,59,1);
+    }
+
+    .drawer-tag {
+      display: inline-block;
+      margin: 4px 6px 0 0;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid var(--border);
+      color: var(--text2);
+    }
+
+    .drawer-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15,23,42,0.95);
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip-btn.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .chip-btn.muted {
+      color: var(--text2);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+      .main-area {
+        padding-left: 0;
+      }
+      .view {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">SubTrackerPRO</div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="subscriptions">
+        <span class="icon">💳</span> Subscriptions
+      </button>
+      <button class="nav-item" data-view="transactions">
+        <span class="icon">📄</span> Transactions
+      </button>
+      <button class="nav-item" data-view="settings">
+        <span class="icon">⚙️</span> Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="resetAll" class="danger-btn">Reset All Data</button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main-area">
+    <header class="top-bar">
+      <div class="left">
+        <input id="searchInput" placeholder="Search subscriptions or transactions…" />
+      </div>
+      <label class="file-upload">
+        <input type="file" id="csvInput" accept=".csv" />
+        Upload CSV
+      </label>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <h1 class="page-title">Dashboard</h1>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Monthly Cost</div>
+          <div class="stat-value" id="totalMonthly">$0.00</div>
+          <div class="stat-sub">approx monthly spending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Annual Cost</div>
+          <div class="stat-value" id="totalAnnual">$0.00</div>
+          <div class="stat-sub">estimated yearly</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Detected Subscriptions</div>
+          <div class="stat-value" id="subCount">0</div>
+          <div class="stat-sub">high confidence</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Potential Cancellations</div>
+          <div class="stat-value" id="cancelCount">0</div>
+          <div class="stat-sub">flagged by algorithm</div>
+        </div>
+      </div>
+
+      <div id="overviewArea" class="list-area empty">
+        Upload a CSV to get started.
+      </div>
+    </section>
+
+    <!-- SUBSCRIPTIONS -->
+    <section id="view-subscriptions" class="view">
+      <h1 class="page-title">Subscriptions</h1>
+      <div id="subsList" class="list-area empty">
+        No subscriptions detected yet.
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="view-transactions" class="view">
+      <h1 class="page-title">Transactions</h1>
+      <div id="txList" class="list-area empty">
+        No transactions loaded.
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <h1 class="page-title">Settings</h1>
+
+      <div class="settings-card">
+        <h2 style="margin:0 0 8px;font-size:1rem;">Appearance</h2>
+        <div style="font-size:0.85rem;color:var(--text2);">
+          Accent: <span style="color:var(--accent);font-weight:600;">#8919fa</span> (dual-tone neon gradient)
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2 style="margin:0 0 8px;font-size:1rem;">Data</h2>
+        <button id="exportPrefs" class="primary-btn">Export Preferences</button>
+        <button id="importPrefs" class="primary-btn">Import Preferences</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- DRAWER -->
+  <div id="drawer" class="drawer">
+    <div class="drawer-inner">
+      <button id="drawerClose">✖</button>
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ========= Helpers =========
+  const norm = s => (s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const monthKey = d => {
+    const dt = new Date(d);
+    if (!dt || isNaN(dt)) return null;
+    return dt.getFullYear() + "-" + dt.getMonth();
+  };
+
+  // ========= Detection engine =========
+  function detectSubscriptions(rows) {
+    const BRAND = [
+      "netflix","disney","disney+","disney plus","hulu","max","hbo","paramount",
+      "spotify","spotify premium",
+      "youtube premium","yt premium",
+      "apple music","apple tv","apple one","apple icloud","icloud","apple.com/bill",
+      "google one","google storage","google play","google workspace",
+      "ultrastream","ultrastream tv","ultrastream tv premium",
+      "canva","canva pro",
+      "chatvision","chatvision ai","chatflicks","chatflicks subscr",
+      "figma","figma pro",
+      "notion","notion plus",
+      "dropbox","dropbox plus",
+      "strava","strava premium",
+      "la fitness","planet fitness","orangetheory",
+      "adobe","creative cloud",
+      "evernote","grammarly",
+      "patreon","substack",
+      "zoom","slack","asana","monday.com","1password","bitwarden","lastpass"
+    ];
+
+    const KEY = [
+      "subscription","subscr","subscrip","renewal",
+      "monthly","annual","yearly",
+      "premium","plus","pro","pass",
+      "plan","bundle","membership","member",
+      "tv","music","cloud","storage"
+    ];
+
+    const NEVER = [
+      "gas","fuel","shell","chevron","valero",
+      "walmart","target","trader joe","trader j",
+      "whole foods","whole f","safeway","ralphs","kroger","costco",
+      "chipotle","starbucks","mcdonald","burger king","chick fil","chick-fil",
+      "doordash","ubereats","grubhub",
+      "uber","lyft","taxi",
+      "cvs","rite aid","walgreens",
+      "home depot","lowes","best buy",
+      "dunkin","in n out","in-n-out"
+    ];
+
+    const tx = rows.map(r => {
+      const descRaw = r.description || r.name || r.merchant || "";
+      const desc = norm(descRaw);
+      const amt = Math.abs(parseFloat(r.amount || r.amt || 0));
+      const rawAmt = parseFloat(r.amount || r.amt || 0);
+      const date = r.date || r["transaction date"] || r["post date"] || "";
+      const cat = norm(r.category || "");
+      return { raw: r, descRaw, desc, amt, rawAmt, date, cat };
+    }).filter(t => t.desc && !isNaN(t.amt));
+
+    const groups = {};
+    for (const t of tx) {
+      const root = t.desc.slice(0, 20);
+      if (!groups[root]) groups[root] = [];
+      groups[root].push(t);
+    }
+
+    const subs = [];
+    const seen = new Set();
+
+    for (const t of tx) {
+      const { desc, amt, rawAmt, date, cat } = t;
+
+      if (NEVER.some(w => desc.includes(w))) continue;
+
+      const root = desc.slice(0, 20);
+      const group = groups[root] || [];
+
+      const brandHit = BRAND.some(b => desc.includes(b));
+      const keywordHit = KEY.some(k => desc.includes(k));
+      const digitalCat =
+        cat.includes("subscription") ||
+        cat.includes("stream") ||
+        cat.includes("digital") ||
+        cat.includes("entertain") ||
+        cat.includes("online");
+
+      let recurring = false;
+      if (group.length >= 2) {
+        const months = new Set();
+        for (const g of group) {
+          const mk = monthKey(g.date);
+          if (mk) months.add(mk);
+        }
+        if (months.size >= 2) {
+          const similarCount = group.filter(g => {
+            const diff = Math.abs(g.amt - amt);
+            const rel = diff / (amt || 1);
+            return diff <= 3 || rel <= 0.2;
+          }).length;
+          if (similarCount >= 2) recurring = true;
+        }
+      }
+
+      const subscriptionLikePrice =
+        rawAmt < 0 &&
+        amt >= 2 &&
+        amt <= 300;
+
+      let score = 0;
+      if (brandHit) score += 5;
+      if (keywordHit) score += 3;
+      if (recurring) score += 4;
+      if (digitalCat) score += 2;
+      if (subscriptionLikePrice) score += 1;
+
+      const isSub =
+        score >= 6 ||
+        (brandHit && subscriptionLikePrice) ||
+        (keywordHit && recurring);
+
+      if (!isSub) continue;
+
+      const key = root;
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      subs.push({
+        ...t.raw,
+        desc,
+        descRaw: t.descRaw,
+        amt,
+        rawAmt,
+        score
+      });
+    }
+
+    return subs;
+  }
+
+  // ========= CSV parsing =========
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+    if (!lines.length) return [];
+    const header = lines.shift().split(",").map(h => h.trim().toLowerCase());
+    const rows = [];
+    for (const line of lines) {
+      const cols = line.split(",");
+      const obj = {};
+      header.forEach((h,i) => {
+        obj[h] = (cols[i] || "").trim();
+      });
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  // ========= Rendering =========
+  function renderDashboard(subs) {
+    let monthly = 0;
+    subs.forEach(s => monthly += s.amt);
+
+    document.getElementById("totalMonthly").textContent = "$" + monthly.toFixed(2);
+    document.getElementById("totalAnnual").textContent = "$" + (monthly * 12).toFixed(2);
+    document.getElementById("subCount").textContent = subs.length;
+    document.getElementById("cancelCount").textContent = subs.filter(s => s.score >= 10).length;
+
+    const box = document.getElementById("overviewArea");
+    if (!subs.length) {
+      box.classList.add("empty");
+      box.textContent = "Upload a CSV to get started.";
+      return;
+    }
+
+    box.classList.remove("empty");
+    box.innerHTML = subs.map(s => `
+      <div class="entry" data-desc="${s.desc}">
+        <div class="entry-title">${s.description || s.descRaw}</div>
+        <div class="entry-sub">$${s.amt.toFixed(2)} · score ${s.score}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderSubscriptions(subs) {
+    const box = document.getElementById("subsList");
+    if (!subs.length) {
+      box.classList.add("empty");
+      box.textContent = "No subscriptions detected.";
+      return;
+    }
+    box.classList.remove("empty");
+    box.innerHTML = subs.map(s => `
+      <div class="entry" data-desc="${s.desc}">
+        <div class="entry-title">${s.description || s.descRaw}</div>
+        <div class="entry-sub">$${s.amt.toFixed(2)} / month · score ${s.score}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderTransactions(rows) {
+    const box = document.getElementById("txList");
+    if (!rows.length) {
+      box.classList.add("empty");
+      box.textContent = "No transactions.";
+      return;
+    }
+    box.classList.remove("empty");
+    box.innerHTML = rows.map(r => {
+      const desc = r.description || r.name || r.merchant || "";
+      const amt = parseFloat(r.amount || r.amt || 0);
+      return `
+        <div class="entry" data-desc="${norm(desc)}">
+          <div class="entry-title">${desc}</div>
+          <div class="entry-sub">$${amt.toFixed(2)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ========= Drawer =========
+  const drawer = document.getElementById("drawer");
+  document.getElementById("drawerClose").onclick = () => drawer.classList.remove("open");
+
+  document.addEventListener("click", e => {
+    const item = e.target.closest(".entry");
+    if (!item) return;
+    const desc = item.dataset.desc;
+    const match = (window.allSubs || []).find(s => s.desc === desc);
+    if (!match) return;
+
+    drawer.classList.add("open");
+    const reasons = [];
+    if (match.score >= 10) reasons.push("Very strong match (brand + recurring)");
+    else if (match.score >= 7) reasons.push("Strong match (recurring or brand)");
+    else reasons.push("Heuristic match");
+
+    document.getElementById("drawerContent").innerHTML = `
+      <div class="drawer-title">${match.description || match.descRaw}</div>
+      <div style="font-size:0.85rem;color:var(--text2);">${match.date || ""}</div>
+      <div class="drawer-line"></div>
+      <p><b>Amount:</b> $${match.amt.toFixed(2)}</p>
+      <p><b>Score:</b> ${match.score}</p>
+      <p><b>Why detected:</b></p>
+      ${reasons.map(r => `<div class="drawer-tag">${r}</div>`).join("")}
+      <div class="drawer-actions">
+        <button class="chip-btn muted">Not a subscription</button>
+        <button class="chip-btn">Snooze 3 months</button>
+        <button class="chip-btn danger">Mark to cancel</button>
+      </div>
+    `;
+  });
+
+  // ========= Nav =========
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const view = btn.dataset.view;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+    });
+  });
+
+  // ========= CSV upload =========
+  document.getElementById("csvInput").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    const rows = parseCSV(text);
+    window.allRows = rows;
+
+    const subs = detectSubscriptions(rows);
+    window.allSubs = subs;
+
+    renderDashboard(subs);
+    renderSubscriptions(subs);
+    renderTransactions(rows);
+  });
+
+  // ========= Search =========
+  document.getElementById("searchInput").addEventListener("input", e => {
+    const q = norm(e.target.value);
+    document.querySelectorAll(".list-area .entry").forEach(el => {
+      const d = el.dataset.desc || "";
+      el.style.display = !q || d.includes(q) ? "" : "none";
+    });
+  });
+
+  // ========= Prefs import/export & reset =========
+  let prefs = JSON.parse(localStorage.getItem("subprefs") || "{}");
+  const savePrefs = () => localStorage.setItem("subprefs", JSON.stringify(prefs));
+
+  document.getElementById("exportPrefs").onclick = () => {
+    const blob = new Blob([JSON.stringify(prefs, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "subtracker_prefs.json";
+    a.click();
+  };
+
+  document.getElementById("importPrefs").onclick = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const text = await f.text();
+      prefs = JSON.parse(text);
+      savePrefs();
+      location.reload();
+    };
+    input.click();
+  };
+
+  document.getElementById("resetAll").onclick = () => {
+    localStorage.clear();
+    prefs = {};
+    location.reload();
+  };
+</script>
+
+</body>
+</html>
